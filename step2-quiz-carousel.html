@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task 3 - Step 2: Quiz & Carousel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: #2d3748;
+      padding: 1.2rem 2rem;
+      text-align: center;
+    }
+
+    header h1 { color: #90cdf4; font-size: 1.6rem; }
+    header p  { color: #a0aec0; font-size: 0.9rem; margin-top: 4px; }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-label .num {
+      background: #2d3748;
+      color: #90cdf4;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .section-label h2 { font-size: 1.3rem; color: #2d3748; }
+    .section-label p  { font-size: 0.85rem; color: #718096; }
+
+    /* ════════════════════════
+       QUIZ
+    ════════════════════════ */
+    .quiz-box {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    /* Progress bar */
+    .quiz-progress-bar {
+      height: 5px;
+      background: #e2e8f0;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #63b3ed, #4299e1);
+      transition: width 0.4s ease;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .quiz-inner { padding: 2rem; }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #718096;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-score { color: #2b6cb0; font-weight: 600; }
+
+    .quiz-question {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #2d3748;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-opt {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #f7fafc;
+      color: #2d3748;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #63b3ed;
+      background: #ebf8ff;
+    }
+
+    .quiz-opt.correct  { border-color: #38a169; background: #f0fff4; color: #276749; }
+    .quiz-opt.wrong    { border-color: #e53e3e; background: #fff5f5; color: #9b2c2c; }
+    .quiz-opt:disabled { cursor: default; }
+
+    .quiz-feedback {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-feedback.correct-msg { background: #f0fff4; color: #276749; border: 1px solid #9ae6b4; }
+    .quiz-feedback.wrong-msg   { background: #fff5f5; color: #9b2c2c; border: 1px solid #feb2b2; }
+
+    /* Score Screen */
+    .score-screen {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid #63b3ed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .score-circle .big { font-size: 2rem; font-weight: 700; color: #2b6cb0; }
+    .score-circle .sm  { font-size: 0.85rem; color: #718096; }
+
+    .score-screen h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .score-screen p  { color: #718096; margin-bottom: 1.5rem; }
+
+    .btn-restart {
+      padding: 10px 28px;
+      background: #63b3ed;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-restart:hover { background: #4299e1; }
+
+    /* ════════════════════════
+       CAROUSEL
+    ════════════════════════ */
+    .carousel-wrapper {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .carousel-viewport {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.45s ease;
+    }
+
+    .slide {
+      min-width: 100%;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .slide-1 { background: linear-gradient(135deg, #ebf8ff 0%, #bee3f8 100%); }
+    .slide-2 { background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%); }
+    .slide-3 { background: linear-gradient(135deg, #faf5ff 0%, #e9d8fd 100%); }
+    .slide-4 { background: linear-gradient(135deg, #fffff0 0%, #fefcbf 100%); }
+    .slide-5 { background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%); }
+
+    .slide-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .slide h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #2d3748;
+    }
+
+    .slide p {
+      font-size: 0.95rem;
+      color: #4a5568;
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .slide .slide-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .slide-1 .slide-tag { background: #90cdf4; color: #2a4365; }
+    .slide-2 .slide-tag { background: #9ae6b4; color: #22543d; }
+    .slide-3 .slide-tag { background: #d6bcfa; color: #553c9a; }
+    .slide-4 .slide-tag { background: #f6e05e; color: #744210; }
+    .slide-5 .slide-tag { background: #feb2b2; color: #742a2a; }
+
+    /* Controls */
+    .carousel-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      background: #f7fafc;
+    }
+
+    .carousel-btn {
+      padding: 8px 20px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      background: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #4a5568;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .carousel-btn:hover { background: #edf2f7; border-color: #a0aec0; }
+
+    .carousel-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e0;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .dot.active {
+      background: #63b3ed;
+      transform: scale(1.2);
+    }
+
+    .carousel-counter {
+      font-size: 0.85rem;
+      color: #718096;
+      font-weight: 500;
+    }
+
+    /* Auto-play indicator */
+    .autoplay-bar {
+      height: 3px;
+      background: #e2e8f0;
+    }
+
+    .autoplay-fill {
+      height: 100%;
+      background: #63b3ed;
+      width: 0%;
+      transition: width 3s linear;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .quiz-options { grid-template-columns: 1fr; }
+      .slide { padding: 2rem 1rem; }
+      .slide-icon { font-size: 3rem; }
+      .slide h3 { font-size: 1.2rem; }
+      header h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Task 3 — Step 2: Quiz & Carousel</h1>
+    <p>ApexPlanet Internship · Web Development (HTML, CSS & JavaScript)</p>
+  </header>
+
+  <main>
+
+    <!-- ─── QUIZ ─── -->
+    <div>
+      <div class="section-label">
+        <div class="num">1</div>
+        <div>
+          <h2>Interactive Quiz</h2>
+          <p>Test your web development knowledge — 8 questions</p>
+        </div>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="quiz-inner" id="quizInner">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CAROUSEL ─── -->
+    <div>
+      <div class="section-label">
+        <div class="num">2</div>
+        <div>
+          <h2>Image Carousel</h2>
+          <p>Auto-playing carousel with keyboard and dot navigation</p>
+        </div>
+      </div>
+
+      <div class="carousel-wrapper">
+        <div class="autoplay-bar">
+          <div class="autoplay-fill" id="autoplayFill"></div>
+        </div>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="carouselTrack">
+
+            <div class="slide slide-1">
+              <span class="slide-icon">🌐</span>
+              <h3>HTML — The Structure</h3>
+              <p>HTML (HyperText Markup Language) forms the backbone of every webpage. Elements like &lt;header&gt;, &lt;section&gt;, and &lt;footer&gt; give your content semantic meaning and structure.</p>
+              <span class="slide-tag">TASK 1</span>
+            </div>
+
+            <div class="slide slide-2">
+              <span class="slide-icon">🎨</span>
+              <h3>CSS — The Style</h3>
+              <p>CSS makes your pages beautiful. Using Flexbox, CSS Grid, and media queries you can craft layouts that look stunning on any screen size — from mobile to widescreen.</p>
+              <span class="slide-tag">TASK 1–3</span>
+            </div>
+
+            <div class="slide slide-3">
+              <span class="slide-icon">⚡</span>
+              <h3>JavaScript — The Logic</h3>
+              <p>JavaScript brings your pages to life. DOM manipulation, event listeners, form validation, and dynamic rendering — JS powers all the interactivity users love.</p>
+              <span class="slide-tag">TASK 2–3</span>
+            </div>
+
+            <div class="slide slide-4">
+              <span class="slide-icon">🔗</span>
+              <h3>Fetch API — Live Data</h3>
+              <p>The Fetch API lets you pull real-time data from external services. With <code>async/await</code>, fetching weather, jokes, or any JSON is clean and easy.</p>
+              <span class="slide-tag">TASK 3</span>
+            </div>
+
+            <div class="slide slide-5">
+              <span class="slide-icon">🚀</span>
+              <h3>Responsive Design</h3>
+              <p>Media queries ensure your website adapts to every screen. Mobile-first development means starting small and progressively enhancing for larger screens.</p>
+              <span class="slide-tag">TASK 3–5</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="carousel-controls">
+          <button class="carousel-btn" id="prevBtn">← Prev</button>
+          <div class="carousel-dots" id="carouselDots"></div>
+          <button class="carousel-btn" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ════════════════════════════════════
+    //  QUIZ
+    // ════════════════════════════════════
+    const questions = [
+      {
+        q: 'What does HTML stand for?',
+        opts: ['Hyper Text Markup Language', 'High Tech Modern Language', 'Home Tool Markup Language', 'Hyperlink and Text Markup Language'],
+        ans: 0,
+        exp: 'HTML stands for HyperText Markup Language — the standard language for creating web pages.'
+      },
+      {
+        q: 'Which CSS property is used to change text color?',
+        opts: ['font-color', 'text-color', 'color', 'foreground'],
+        ans: 2,
+        exp: 'The "color" property in CSS sets the text color of an element.'
+      },
+      {
+        q: 'Which JavaScript method selects an element by its ID?',
+        opts: ['querySelector()', 'getElementById()', 'getElement()', 'selectById()'],
+        ans: 1,
+        exp: 'document.getElementById() returns the element with the specified ID.'
+      },
+      {
+        q: 'What does CSS "Flexbox" primarily help with?',
+        opts: ['Animations', 'Databases', 'Layout and alignment', 'Server requests'],
+        ans: 2,
+        exp: 'Flexbox is a 1D layout model that helps align and distribute space among items in a container.'
+      },
+      {
+        q: 'Which HTML tag is used to link an external CSS file?',
+        opts: ['<style>', '<css>', '<link>', '<script>'],
+        ans: 2,
+        exp: 'The <link rel="stylesheet" href="style.css"> tag connects an external CSS file to your HTML.'
+      },
+      {
+        q: 'What does the "fetch()" function return in JavaScript?',
+        opts: ['A string', 'An array', 'A number', 'A Promise'],
+        ans: 3,
+        exp: 'fetch() returns a Promise that resolves to a Response object representing the server response.'
+      },
+      {
+        q: 'Which media query targets screens narrower than 480px?',
+        opts: ['@media (max-width: 480px)', '@media (min-width: 480px)', '@media screen > 480', '@media (width: 480px)'],
+        ans: 0,
+        exp: '@media (max-width: 480px) applies styles when the viewport is 480px wide or less — perfect for mobiles.'
+      },
+      {
+        q: 'What is the correct JavaScript syntax to add a click event listener?',
+        opts: ['element.onClick = fn', 'element.listen("click", fn)', 'element.addEventListener("click", fn)', 'element.on("click", fn)'],
+        ans: 2,
+        exp: 'addEventListener("click", fn) is the standard way to attach a click handler to any DOM element.'
+      }
+    ];
+
+    let current = 0;
+    let score   = 0;
+    let answered = false;
+
+    function render() {
+      const container = document.getElementById('quizInner');
+
+      if (current >= questions.length) {
+        // Score screen
+        const pct = Math.round((score / questions.length) * 100);
+        let msg = pct === 100 ? '🏆 Perfect score! You are amazing!' :
+                  pct >= 75  ? '🎉 Great job! Almost there!'          :
+                  pct >= 50  ? '👍 Good effort! Keep practising.'     :
+                               '📚 Review the concepts and try again.';
+        container.innerHTML = `
+          <div class="score-screen">
+            <div class="score-circle">
+              <span class="big">${score}/${questions.length}</span>
+              <span class="sm">${pct}%</span>
+            </div>
+            <h3>${msg}</h3>
+            <p>You answered ${score} out of ${questions.length} questions correctly.</p>
+            <button class="btn-restart" onclick="restartQuiz()">Try Again ↺</button>
+          </div>`;
+        document.getElementById('progressFill').style.width = '100%';
+        return;
+      }
+
+      answered = false;
+      const q = questions[current];
+      document.getElementById('progressFill').style.width = ((current / questions.length) * 100) + '%';
+
+      container.innerHTML = `
+        <div class="quiz-meta">
+          <span>Question ${current + 1} of ${questions.length}</span>
+          <span class="quiz-score">Score: ${score}</span>
+        </div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">
+          ${q.opts.map((o, i) => `<button class="quiz-opt" onclick="selectAnswer(${i})">${o}</button>`).join('')}
+        </div>
+        <div class="quiz-feedback" id="feedback"></div>`;
+    }
+
+    function selectAnswer(i) {
+      if (answered) return;
+      answered = true;
+
+      const q    = questions[current];
+      const btns = document.querySelectorAll('.quiz-opt');
+      const fb   = document.getElementById('feedback');
+
+      btns.forEach(b => b.disabled = true);
+      btns[q.ans].classList.add('correct');
+
+      if (i === q.ans) {
+        score++;
+        btns[i].classList.add('correct');
+        fb.className = 'quiz-feedback correct-msg';
+        fb.textContent = '✅ Correct! ' + q.exp;
+      } else {
+        btns[i].classList.add('wrong');
+        fb.className = 'quiz-feedback wrong-msg';
+        fb.textContent = '❌ Not quite. ' + q.exp;
+      }
+
+      fb.style.display = 'block';
+      setTimeout(() => { current++; render(); }, 2200);
+    }
+
+    function restartQuiz() {
+      current  = 0;
+      score    = 0;
+      answered = false;
+      render();
+    }
+
+    render();
+
+
+    // ════════════════════════════════════
+    //  CAROUSEL
+    // ════════════════════════════════════
+    const track      = document.getElementById('carouselTrack');
+    const dotsEl     = document.getElementById('carouselDots');
+    const totalSlides = 5;
+    let currentSlide  = 0;
+    let autoTimer;
+    let fillTimer;
+
+    // Build dots
+    for (let i = 0; i < totalSlides; i++) {
+      const d = document.createElement('button');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+      d.onclick = () => goTo(i);
+      dotsEl.appendChild(d);
+    }
+
+    function goTo(n) {
+      currentSlide = (n + totalSlides) % totalSlides;
+      track.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+      document.querySelectorAll('.dot').forEach((d, i) =>
+        d.classList.toggle('active', i === currentSlide)
+      );
+      resetAutoplay();
+    }
+
+    function resetAutoplay() {
+      clearInterval(autoTimer);
+      const fill = document.getElementById('autoplayFill');
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      // Force reflow
+      void fill.offsetWidth;
+      fill.style.transition = 'width 3s linear';
+      fill.style.width = '100%';
+      autoTimer = setTimeout(() => goTo(currentSlide + 1), 3000);
+    }
+
+    document.getElementById('prevBtn').onclick = () => goTo(currentSlide - 1);
+    document.getElementById('nextBtn').onclick = () => goTo(currentSlide + 1);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft')  goTo(currentSlide - 1);
+      if (e.key === 'ArrowRight') goTo(currentSlide + 1);
+    });
+
+    // Pause on hover
+    const wrapper = document.querySelector('.carousel-wrapper');
+    wrapper.addEventListener('mouseenter', () => {
+      clearTimeout(autoTimer);
+      const fill = document.getElementById('autoplayFill');
+      fill.style.transition = 'none';
+    });
+    wrapper.addEventListener('mouseleave', resetAutoplay);
+
+    // Start autoplay
+    resetAutoplay();
+  </script>
+</body>
+</html>

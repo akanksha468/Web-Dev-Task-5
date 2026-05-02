@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task 3 - Step 3: Fetch API Data</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1a202c, #2d3748);
+      padding: 1.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 { color: #90cdf4; font-size: 1.6rem; }
+    header p  { color: #a0aec0; font-size: 0.9rem; margin-top: 6px; }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-header-left h2 { font-size: 1.2rem; color: #2d3748; margin-bottom: 4px; }
+    .card-header-left p  { font-size: 0.85rem; color: #718096; }
+
+    .api-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .badge-blue   { background: #ebf8ff; color: #2b6cb0; }
+    .badge-green  { background: #f0fff4; color: #276749; }
+    .badge-purple { background: #faf5ff; color: #553c9a; }
+
+    .card-body { padding: 1.5rem; }
+
+    /* ── FETCH BUTTON ── */
+    .fetch-btn {
+      padding: 10px 22px;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fetch-btn:hover   { background: #3182ce; transform: translateY(-1px); }
+    .fetch-btn:active  { transform: translateY(0); }
+    .fetch-btn:disabled {
+      background: #cbd5e0;
+      color: #718096;
+      cursor: default;
+      transform: none;
+    }
+
+    .btn-green  { background: #48bb78; }
+    .btn-green:hover  { background: #38a169; }
+    .btn-purple { background: #9f7aea; }
+    .btn-purple:hover { background: #805ad5; }
+
+    /* ── RESULT AREA ── */
+    .result-area {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      min-height: 80px;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .placeholder {
+      color: #a0aec0;
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid #e2e8f0;
+      border-top-color: #4299e1;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── WEATHER SPECIFIC ── */
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .weather-icon {
+      font-size: 3.5rem;
+      line-height: 1;
+    }
+
+    .weather-temp {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .weather-desc {
+      color: #718096;
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    .weather-location {
+      font-size: 0.85rem;
+      color: #a0aec0;
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .w-stat {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .w-stat .val   { font-size: 1.3rem; font-weight: 700; color: #2b6cb0; }
+    .w-stat .label { font-size: 0.75rem; color: #a0aec0; margin-top: 3px; }
+
+    /* ── JOKE SPECIFIC ── */
+    .joke-setup {
+      font-weight: 600;
+      color: #2d3748;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .joke-delivery {
+      color: #4a5568;
+      font-style: italic;
+      font-size: 0.95rem;
+      border-left: 3px solid #63b3ed;
+      padding-left: 10px;
+    }
+
+    .joke-single { color: #2d3748; font-size: 1rem; }
+
+    /* ── QUOTE SPECIFIC ── */
+    .quote-text {
+      font-size: 1.1rem;
+      color: #2d3748;
+      font-style: italic;
+      line-height: 1.8;
+      margin-bottom: 10px;
+      position: relative;
+      padding-left: 1.5rem;
+    }
+
+    .quote-text::before {
+      content: '"';
+      position: absolute;
+      left: 0;
+      top: -4px;
+      font-size: 2rem;
+      color: #63b3ed;
+      font-style: normal;
+      line-height: 1;
+    }
+
+    .quote-author {
+      font-size: 0.9rem;
+      color: #718096;
+      font-weight: 600;
+    }
+
+    /* ── ERROR ── */
+    .error-msg {
+      color: #c53030;
+      background: #fff5f5;
+      border: 1px solid #feb2b2;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    /* ── CODE SNIPPET ── */
+    .code-snippet {
+      background: #1a202c;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+
+    .kw  { color: #63b3ed; }
+    .fn  { color: #f6ad55; }
+    .str { color: #68d391; }
+    .cm  { color: #718096; font-style: italic; }
+
+    .snippet-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #a0aec0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .card-header { flex-direction: column; }
+      .weather-main { flex-direction: column; text-align: center; }
+      header h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Task 3 — Step 3: Fetch API Data</h1>
+    <p>Fetch real-time data from public APIs using JavaScript async/await</p>
+  </header>
+
+  <main>
+
+    <!-- ═══════════════════════════
+         CARD 1 — WEATHER API
+    ═══════════════════════════ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <h2>🌤️ Live Weather</h2>
+          <p>Fetches current weather for any city using Open-Meteo (free, no API key needed)</p>
+        </div>
+        <span class="api-badge badge-blue">Open-Meteo API</span>
+      </div>
+      <div class="card-body">
+
+        <div style="display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+          <select id="citySelect" style="padding:8px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:0.9rem;font-family:inherit;outline:none;background:white;cursor:pointer">
+            <option value="25.5941,85.1376,Patna, Bihar">Patna, Bihar</option>
+            <option value="28.6139,77.2090,New Delhi">New Delhi</option>
+            <option value="19.0760,72.8777,Mumbai">Mumbai</option>
+            <option value="12.9716,77.5946,Bengaluru">Bengaluru</option>
+            <option value="22.5726,88.3639,Kolkata">Kolkata</option>
+            <option value="13.0827,80.2707,Chennai">Chennai</option>
+          </select>
+          <button class="fetch-btn" id="weatherBtn" onclick="fetchWeather()">
+            🌍 Get Weather
+          </button>
+        </div>
+
+        <div class="result-area" id="weatherResult">
+          <span class="placeholder">Select a city and click "Get Weather" to fetch live data...</span>
+        </div>
+
+        <div class="snippet-label">JavaScript code used</div>
+        <div class="code-snippet">
+<span class="kw">async function</span> <span class="fn">fetchWeather</span>() {
+  <span class="kw">const</span> url = <span class="str">`https://api.open-meteo.com/v1/forecast
+    ?latitude=25.59&longitude=85.13
+    &current_weather=true&wind_speed_unit=kmh`</span>;
+
+  <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+  <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+  <span class="kw">const</span> w    = data.current_weather;
+
+  document.<span class="fn">getElementById</span>(<span class="str">'result'</span>).innerHTML =
+    <span class="str">`Temperature: ${w.temperature}°C, Wind: ${w.windspeed} km/h`</span>;
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════
+         CARD 2 — JOKE API
+    ═══════════════════════════ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <h2>😂 Random Joke</h2>
+          <p>Fetches a programming or general joke from JokeAPI (free, no API key)</p>
+        </div>
+        <span class="api-badge badge-green">JokeAPI</span>
+      </div>
+      <div class="card-body">
+
+        <div style="display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+          <select id="jokeCategory" style="padding:8px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:0.9rem;font-family:inherit;outline:none;background:white;cursor:pointer">
+            <option value="Programming">Programming</option>
+            <option value="Misc">Miscellaneous</option>
+            <option value="Pun">Puns</option>
+            <option value="Spooky">Spooky</option>
+          </select>
+          <button class="fetch-btn btn-green" id="jokeBtn" onclick="fetchJoke()">
+            😄 Get Joke
+          </button>
+        </div>
+
+        <div class="result-area" id="jokeResult">
+          <span class="placeholder">Click "Get Joke" to fetch a random joke from the API...</span>
+        </div>
+
+        <div class="snippet-label">JavaScript code used</div>
+        <div class="code-snippet">
+<span class="kw">async function</span> <span class="fn">fetchJoke</span>() {
+  <span class="kw">const</span> url = <span class="str">'https://v2.jokeapi.dev/joke/Programming?safe-mode'</span>;
+
+  <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+  <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+  <span class="kw">if</span> (data.type === <span class="str">'twopart'</span>) {
+    <span class="cm">// Setup + punchline joke</span>
+    show(data.setup, data.delivery);
+  } <span class="kw">else</span> {
+    <span class="cm">// Single joke</span>
+    show(data.joke);
+  }
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════
+         CARD 3 — QUOTES API
+    ═══════════════════════════ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <h2>💬 Inspirational Quote</h2>
+          <p>Fetches a random motivational quote from the Quotable API</p>
+        </div>
+        <span class="api-badge badge-purple">Quotable API</span>
+      </div>
+      <div class="card-body">
+
+        <div style="margin-bottom:1rem">
+          <button class="fetch-btn btn-purple" id="quoteBtn" onclick="fetchQuote()">
+            ✨ Get Quote
+          </button>
+        </div>
+
+        <div class="result-area" id="quoteResult">
+          <span class="placeholder">Click "Get Quote" to fetch an inspirational quote...</span>
+        </div>
+
+        <div id="quoteActions" style="display:none;margin-bottom:1rem;display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="fetchQuote()" style="padding:6px 14px;border:1px solid #e2e8f0;border-radius:6px;background:white;font-size:0.85rem;cursor:pointer;color:#4a5568">↺ New Quote</button>
+          <button onclick="copyQuote()" id="copyBtn" style="padding:6px 14px;border:1px solid #e2e8f0;border-radius:6px;background:white;font-size:0.85rem;cursor:pointer;color:#4a5568">📋 Copy</button>
+        </div>
+
+        <div class="snippet-label">JavaScript code used</div>
+        <div class="code-snippet">
+<span class="kw">async function</span> <span class="fn">fetchQuote</span>() {
+  <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.quotable.io/random'</span>);
+  <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+  document.<span class="fn">getElementById</span>(<span class="str">'quoteResult'</span>).innerHTML = <span class="str">`
+    &lt;p class="quote-text"&gt;${data.content}&lt;/p&gt;
+    &lt;p class="quote-author"&gt;— ${data.author}&lt;/p&gt;
+  `</span>;
+}
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ────────────────────────
+    // WEATHER API
+    // ────────────────────────
+    const weatherCodes = {
+      0:  { label: 'Clear Sky',       icon: '☀️' },
+      1:  { label: 'Mainly Clear',    icon: '🌤️' },
+      2:  { label: 'Partly Cloudy',   icon: '⛅' },
+      3:  { label: 'Overcast',        icon: '☁️' },
+      45: { label: 'Foggy',           icon: '🌫️' },
+      48: { label: 'Icy Fog',         icon: '🌫️' },
+      51: { label: 'Light Drizzle',   icon: '🌦️' },
+      53: { label: 'Drizzle',         icon: '🌦️' },
+      55: { label: 'Heavy Drizzle',   icon: '🌧️' },
+      61: { label: 'Light Rain',      icon: '🌧️' },
+      63: { label: 'Rain',            icon: '🌧️' },
+      65: { label: 'Heavy Rain',      icon: '🌧️' },
+      71: { label: 'Light Snow',      icon: '🌨️' },
+      73: { label: 'Snow',            icon: '❄️' },
+      75: { label: 'Heavy Snow',      icon: '❄️' },
+      80: { label: 'Rain Showers',    icon: '🌦️' },
+      81: { label: 'Showers',         icon: '🌧️' },
+      82: { label: 'Heavy Showers',   icon: '⛈️' },
+      95: { label: 'Thunderstorm',    icon: '⛈️' },
+      99: { label: 'Heavy Storm',     icon: '🌩️' },
+    };
+
+    async function fetchWeather() {
+      const btn    = document.getElementById('weatherBtn');
+      const result = document.getElementById('weatherResult');
+      const sel    = document.getElementById('citySelect').value.split(',');
+      const lat    = sel[0];
+      const lon    = sel[1];
+      const city   = sel.slice(2).join(',');
+
+      btn.disabled    = true;
+      btn.innerHTML   = '<span class="spinner"></span> Fetching...';
+      result.innerHTML = '<span class="placeholder"><span class="spinner"></span> Fetching weather data...</span>';
+
+      try {
+        const url  = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&wind_speed_unit=kmh&hourly=relative_humidity_2m,apparent_temperature&forecast_days=1`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        const w    = data.current_weather;
+
+        const code    = weatherCodes[w.weathercode] || { label: 'Unknown', icon: '🌡️' };
+        const humidity = data.hourly ? data.hourly.relative_humidity_2m[new Date().getHours()] : '—';
+        const feelsLike = data.hourly ? Math.round(data.hourly.apparent_temperature[new Date().getHours()]) : '—';
+
+        result.innerHTML = `
+          <div class="weather-main">
+            <div class="weather-icon">${code.icon}</div>
+            <div>
+              <div class="weather-temp">${Math.round(w.temperature)}°C</div>
+              <div class="weather-desc">${code.label}</div>
+              <div class="weather-location">📍 ${city}</div>
+            </div>
+          </div>
+          <div class="weather-grid">
+            <div class="w-stat"><div class="val">${Math.round(w.windspeed)}</div><div class="label">Wind km/h</div></div>
+            <div class="w-stat"><div class="val">${feelsLike}°</div><div class="label">Feels Like</div></div>
+            <div class="w-stat"><div class="val">${humidity}%</div><div class="label">Humidity</div></div>
+            <div class="w-stat"><div class="val">${w.is_day ? '☀️ Day' : '🌙 Night'}</div><div class="label">Time</div></div>
+          </div>`;
+      } catch (err) {
+        result.innerHTML = '<div class="error-msg">❌ Could not fetch weather. Check your internet connection.</div>';
+      }
+
+      btn.disabled  = false;
+      btn.innerHTML = '🔄 Refresh';
+    }
+
+
+    // ────────────────────────
+    // JOKE API
+    // ────────────────────────
+    async function fetchJoke() {
+      const btn      = document.getElementById('jokeBtn');
+      const result   = document.getElementById('jokeResult');
+      const category = document.getElementById('jokeCategory').value;
+
+      btn.disabled    = true;
+      btn.innerHTML   = '<span class="spinner" style="border-top-color:#38a169"></span> Fetching...';
+      result.innerHTML = '<span class="placeholder"><span class="spinner" style="border-top-color:#48bb78"></span> Fetching joke...</span>';
+
+      try {
+        const res  = await fetch(`https://v2.jokeapi.dev/joke/${category}?safe-mode`);
+        const data = await res.json();
+
+        if (data.error) throw new Error(data.message);
+
+        if (data.type === 'twopart') {
+          result.innerHTML = `
+            <div class="joke-setup">${data.setup}</div>
+            <div class="joke-delivery">${data.delivery}</div>`;
+        } else {
+          result.innerHTML = `<div class="joke-single">${data.joke}</div>`;
+        }
+      } catch (err) {
+        result.innerHTML = '<div class="error-msg">❌ Could not fetch joke. Check your connection.</div>';
+      }
+
+      btn.disabled  = false;
+      btn.innerHTML = '😄 Get Another';
+    }
+
+
+    // ────────────────────────
+    // QUOTES API
+    // ────────────────────────
+    let lastQuote = '';
+
+    async function fetchQuote() {
+      const btn    = document.getElementById('quoteBtn');
+      const result = document.getElementById('quoteResult');
+
+      btn.disabled    = true;
+      btn.innerHTML   = '<span class="spinner" style="border-top-color:#805ad5"></span> Fetching...';
+      result.innerHTML = '<span class="placeholder"><span class="spinner" style="border-top-color:#9f7aea"></span> Fetching quote...</span>';
+
+      try {
+        const res  = await fetch('https://api.quotable.io/random?maxLength=150');
+        const data = await res.json();
+
+        lastQuote = `"${data.content}" — ${data.author}`;
+
+        result.innerHTML = `
+          <p class="quote-text">${data.content}</p>
+          <p class="quote-author">— ${data.author}</p>`;
+
+        document.getElementById('quoteActions').style.display = 'flex';
+      } catch (err) {
+        result.innerHTML = '<div class="error-msg">❌ Could not fetch quote. Check your connection.</div>';
+      }
+
+      btn.disabled  = false;
+      btn.innerHTML = '✨ Get Quote';
+    }
+
+    function copyQuote() {
+      if (!lastQuote) return;
+      navigator.clipboard.writeText(lastQuote).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => { btn.textContent = '📋 Copy'; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
